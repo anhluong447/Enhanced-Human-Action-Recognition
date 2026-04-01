@@ -6,7 +6,7 @@
 
 HARLEM is a robust, end-to-end Human Action Recognition (HAR) pipeline optimized for in-the-wild video data. This repository contains the official implementation of our research, which introduces a three-stage architecture: automated subject tracking and centralization, spatiotemporal skeletal landmark extraction, and deep sequence classification.
 
-This work was officially accepted and published in the proceedings of the International Symposium on Integrated Uncertainty in Knowledge Modelling and Decision Making (IUKM 2025).
+This work was officially accepted and published in the proceedings of the International Symposium on Integrated Uncertainty in Knowledge Modelling and Decision Making (IUKM 2025). You can find it on: https://link.springer.com/chapter/10.1007/978-981-96-4606-7_23
 
 ---
 

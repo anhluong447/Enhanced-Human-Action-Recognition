@@ -1,0 +1,33 @@
+# HARLEM Configuration Parameters
+
+zooming:
+  fixed_width: 480
+  fixed_height: 800
+  padding: 50
+  smoothing_window: 5
+  yolo_model: "yolov5s"
+  device: "cpu"          # Use 'cuda' or 'cpu' (or auto-detected)
+
+landmarks:
+  static_image_mode: false
+  min_detection_confidence: 0.5
+  min_tracking_confidence: 0.5
+
+model:
+  embed_dim: 14          # Dimension of model input (matches 14 angles)
+  d_state: 16            # State dimension (SSM)
+  seq_len: 256           # Input sequence length (after resizing)
+  expand_factor: 2       # SSM expansion factor
+  d_conv: 4              # Conv1D width
+  n_layers: 1            # Number of layers in Mamba block
+  n_heads: 4             # Attention heads (retained from original parameters)
+  n_class: 7             # Number of action classes
+
+training:
+  batch_size: 1024
+  lr: 0.001
+  epochs: 100
+  wandb_project: "dsp-rocog"
+  checkpoint_dir: "./checkpoints"
+  seed: 42
+  device: "cuda"         # 'cuda' or 'cpu'

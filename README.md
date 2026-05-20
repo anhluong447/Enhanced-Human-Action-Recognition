@@ -71,11 +71,96 @@ The final classification is performed using a PyTorch-based deep learning archit
 ## Repository Structure
 ```text
 .
-├── Auto_zooming.ipynb          # YOLOv5 tracking and 2-pass bounding box extraction
-├── landmarks_extraction.ipynb  # Skeletal feature and spatial angle extraction
-├── HAR-LEM.ipynb               # PyTorch model training, validation, and evaluation
+├── config/
+│   └── default.yaml         # Configuration file for model, zooming, landmarks & training
+├── harlem/
+│   ├── zooming/
+│   │   └── zoomer.py        # 2-pass YOLOv5 tracking and cropping
+│   ├── landmarks/
+│   │   └── extractor.py     # MediaPipe pose joint angle extractor
+│   ├── models/
+│   │   ├── pscan.py         # PyTorch parallel scan implementation
+│   │   ├── mamba.py         # Pure PyTorch Mamba layers & block
+│   │   └── classifier.py    # Cosine classifier & model definition
+│   ├── dataset.py           # RoCog Dataset and DataLoader definition
+│   ├── trainer.py           # Training loops, evaluations, and checkpointing
+│   ├── pipeline.py          # Unified processing pipeline (zoom + extract)
+│   └── utils.py             # Config, seed, and logging helpers
+├── tests/
+│   ├── test_landmarks.py    # Unit tests for geometry/angles calculation
+│   └── test_models.py       # Unit tests for Mamba layers and dimensions
+├── main.py                  # CLI Entrypoint script
+├── requirements.txt         # Dependencies list
+├── setup.py                 # Installable package setup
 └── README.md
 ```
+
+## Installation & Setup
+
+1. **Clone the repository and enter the directory**:
+   ```bash
+   git clone <repository_url>
+   cd Enhanced-Human-Action-Recognition
+   ```
+
+2. **Create and activate a virtual environment**:
+   * **Windows (PowerShell)**:
+     ```powershell
+     python -m venv .venv
+     .venv\Scripts\Activate.ps1
+     ```
+   * **Linux / macOS**:
+     ```bash
+     python3 -m venv .venv
+     source .venv/bin/activate
+     ```
+
+3. **Install dependencies**:
+   ```bash
+   pip install -r requirements.txt
+   # Optionally install package in editable mode
+   pip install -e .
+   ```
+
+## Usage Guide
+
+All operations are controlled via the CLI entrypoint `main.py`.
+
+### 1. Run Auto-Zooming & Centralization
+Crops the target person from raw videos and resizes them using YOLOv5 tracking:
+```bash
+python main.py zoom --input path/to/raw_videos --output path/to/zoomed_videos
+```
+
+### 2. Extract Skeletal Landmark Joint Angles
+Extracts the 14 joint angles from cropped videos using MediaPipe Pose:
+```bash
+python main.py extract --input path/to/zoomed_videos --output path/to/extracted_sequences
+```
+
+### 3. Run End-to-End Pipeline
+Executes both zooming and joint angle extraction in sequence:
+```bash
+python main.py pipeline --input path/to/raw_videos --output path/to/extracted_sequences
+```
+
+### 4. Train Action Recognition Model
+Trains the 4-Head Mamba Classification model:
+* **Option A: Train from folders** (scans directory recursively for extracted `.txt` files):
+  ```bash
+  python main.py train --train-dir path/to/train_extracted --test-dir path/to/test_extracted
+  ```
+* **Option B: Train using annotation files** (specifying annotation text files containing path lists):
+  ```bash
+  python main.py train \
+    --train-annotations syn_ground_train.txt syn_air_train.txt \
+    --train-dirs path/to/syn_ground/ path/to/syn_air/ \
+    --test-annotations real_ground_test.txt \
+    --test-dirs path/to/real_ground/
+  ```
+
+All hyperparameters (epochs, learning rate, batch size, threshold, model dimensions) can be configured directly inside `config/default.yaml`.
+
 
 ## Experimental Results
 
